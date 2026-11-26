@@ -1,5 +1,5 @@
-var CACHE_NAME = 'signal-board-v2';
-var ASSETS = ['./index.html', './manifest.json', './icon-192.png', './icon-512.png'];
+var CACHE_NAME = 'signal-board-v3';
+var ASSETS = ['./index.html', './daily.js', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', function(event){
   event.waitUntil(
@@ -26,5 +26,16 @@ self.addEventListener('fetch', function(event){
       caches.open(CACHE_NAME).then(function(cache){ cache.put(event.request, respClone); });
       return resp;
     }).catch(function(){ return caches.match(event.request); })
+  );
+});
+
+// Tapping a reminder notification opens or focuses the app.
+self.addEventListener('notificationclick', function(event){
+  event.notification.close();
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function(list){
+      for (var i = 0; i < list.length; i++) { if ('focus' in list[i]) return list[i].focus(); }
+      return self.clients.openWindow('./index.html');
+    })
   );
 });
